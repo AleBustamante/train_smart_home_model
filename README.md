@@ -2,7 +2,8 @@
 
 Archivos: `train.py` (entrenamiento), `lfm_format.py` (formato prompt/respuesta, **compartido con el cliente**),
 `data_utils.py`, `hub_sync.py` (subida de checkpoints), `evaluate.py` (precisión real de tool calls),
-`monitor.py` (ver el progreso desde tu PC), `run_training.sh` (lanzador), `requirements.txt`.
+`monitor.py` (ver el progreso desde tu PC), `run_training.sh` (lanzador), `infer.py` (probar el modelo en la
+terminal), `requirements.txt`.
 
 ## 1. Repositorios en Hugging Face
 
@@ -117,6 +118,70 @@ out = model.generate(**ids, max_new_tokens=256, do_sample=False, eos_token_id=to
 result = parse_completion(tok.decode(out[0, ids["input_ids"].shape[1]:], skip_special_tokens=False))
 # {"type": "tool_calls", "calls": [{"name": ..., "arguments": {...}}]}  |  {"type": "no_tool", "response": "..."}
 ```
+
+## 8. Probar el modelo ya entrenado en la terminal (sin servidor)
+
+El repo del modelo y el del dataset son públicos, así que **no hace falta token** para probarlo. Si quieres
+quitar el aviso `unauthenticated requests` del Hub, guarda tu token en `.hf_token` (está en `.gitignore`)
+o expórtalo con `export HF_TOKEN=hf_...`; `infer.py` lo usa para todas las descargas.
+
+```bash
+uv venv --system-site-packages .venv          # reutiliza el torch que ya tengas instalado
+uv pip install --python .venv/bin/python --no-deps transformers peft accelerate safetensors tokenizers packaging
+source .venv/bin/activate
+
+export HF_HOME=$PWD/.hf_home                  # caché de modelos y dataset en esta carpeta
+python infer.py                               # un ejemplo del split de test, comparado con lo esperado
+python infer.py --example 7                   # ese ejemplo concreto
+python infer.py --message "enciende las luces del salón"   # tu frase, con el contexto de un ejemplo
+python infer.py -i                            # interactivo: escribes y ves la tool call (con prefijo cacheado)
+python infer.py --subfolder best              # otro checkpoint (final | best | latest | checkpoints/checkpoint-N)
+python infer.py --quantize int8                # CPU más rápido (cuantización dinámica de los Linear)
+python infer.py --prefix-cache on --message "enciende las luces del salón"   # forzar el caché de prefijo
+```
+
+El script (`infer.py`) carga `LiquidAI/LFM2.5-350M`, aplica el adaptador y genera con el mismo
+`render_prompt` de `lfm_format.py`, así que el prompt es idéntico al del entrenamiento.
+
+Notas:
+
+- **El contexto importa**: las tools (catálogo de Home Assistant) y el contexto del hogar van en el prompt.
+  Por eso los ejemplos y `--message` usan el `system` + `tools` de un ejemplo del dataset. Si quieres probar tu
+  propio catálogo, pasa tu propio `system` y `tools` a `render_prompt`.
+- **Dispositivo**: por defecto CPU (`--device cpu`), que funciona en cualquier equipo. En la máquina del
+  laboratorio con la RTX 3060 usa `--device cuda`. En CPU, bf16 es más lento que fp32 (Zen3 no tiene BF16 nativo).
+- **Lentitud aparente**: el `tok/s` global mezclaba prefill y decodificación. Con 8 hilos en un Ryzen 9 5900HX
+  y un prompt de ~3.100–3.400 tokens, medido con `infer.py`:
+
+  | modo | prefill | decodificación | total (1 consulta) |
+  |---|---|---|---|
+  | fp32 | ~300 tok/s (≈9–11 s) | ~7 tok/s | ~11 s |
+  | `--quantize int8` | ~500–620 tok/s (≈5–7 s) | ~12 tok/s | ~6–7 s |
+
+  Es decir, ~80 % del tiempo es **prefill** del catálogo de tools + contexto del hogar, no la generación
+  (que solo produce ~20 tokens). Con `--threads 8` (núcleos físicos, el valor por defecto) es más rápido que
+  con 16 (SMT).
+- **Prefijo cacheado (lo que de verdad acelera)**: el `system` + las 25 tools + la plantilla son ~3.350 tokens
+  idénticos en todas las consultas. `infer.py` los codifica **una sola vez** (`--prefix-cache auto|on|off`;
+  `auto` = activado en modo `-i`) y guarda la caché de atención y de convolución; cada frase clona esa caché y
+  procesa solo sus ~15–20 tokens. Medido en fp32:
+
+  | | prefill por consulta | total por consulta |
+  |---|---|---|
+  | sin caché (`--prefix-cache off`) | 7,8 s (3.375 tokens) | ~9,6 s |
+  | con caché, 1.ª consulta | 8,5 s (solo el prefijo) | ~10,6 s |
+  | con caché, siguientes | **0,3 s** (solo ~15–20 tokens) | **~2,5–3 s** |
+  | con caché + `--quantize int8` | 0,1 s + ~4 s de cuantización al cargar | **~1 s** |
+
+  La salida es idéntica a la de sin caché (se verifica con `ACIERTO`/`FALLO`). El precio es la memoria de la
+  caché del prefijo: ~80 MB en fp32 (6 capas de atención × 8 cabezas KV × 3.355 tokens, más el estado de las
+  convoluciones), y se clona una vez por consulta. Si cada consulta usa un catálogo de tools distinto, el caché
+  no sirve: hay que reconstruirlo.
+- **Segfault con ROCm/gfx1031 (RX 6800M)**: `peft` carga el adaptador con `safe_load_file(..., device="cuda")`
+  en cuanto `torch.cuda.is_available()` es `True`, aunque el modelo esté en CPU; ese `hipMemcpy` revienta de
+  forma intermitente. `infer.py` oculta las GPUs (`CUDA_VISIBLE_DEVICES=""`, `HIP_VISIBLE_DEVICES=""`) antes
+  de importar torch cuando el dispositivo es `cpu`, así que ya no toca HIP.
+- Hace falta `transformers` reciente (LFM2.5 usa su propia arquitectura); el script sirve con 4.57 y con 5.x.
 
 ## Notas
 

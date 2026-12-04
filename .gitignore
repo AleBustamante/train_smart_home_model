@@ -1,0 +1,7 @@
+.venv/
+.hf_home/
+.hf_token
+__pycache__/
+*.pyc
+runs/
+logs/

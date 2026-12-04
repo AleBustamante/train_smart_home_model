@@ -1,0 +1,8 @@
+{
+  "adapter": "alejandro-bustamante/LFM2.5-350M-finetuned-smart-home",
+  "subfolder": "final",
+  "split": "test",
+  "limit": null,
+  "max_new_tokens": 96,
+  "data": "alejandro-bustamante/LFM2.5-350M-finetuned-smart-home-dataset"
+}

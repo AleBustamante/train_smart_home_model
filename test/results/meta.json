@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-12-01T17:06:25",
+  "adapter": "alejandro-bustamante/LFM2.5-350M-finetuned-smart-home",
+  "subfolder": "final",
+  "data": "alejandro-bustamante/LFM2.5-350M-finetuned-smart-home-dataset",
+  "data_file": "chat_tools.jsonl",
+  "data_sha256": "ef185a65a1920e5b24c382b9406735ba6eb2ee3fed73e78fc169ebbe1e5df641",
+  "split": "test",
+  "n_train": 7436,
+  "n_val": 491,
+  "n_test": 1182,
+  "max_new_tokens": 96,
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "gpu": "Tesla T4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "peft": "0.22.0",
+  "python": "3.13.16"
+}

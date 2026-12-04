@@ -1,0 +1,270 @@
+{
+  "generated_at": "2026-12-01T17:06:25",
+  "adapter": "alejandro-bustamante/LFM2.5-350M-finetuned-smart-home",
+  "subfolder": "final",
+  "split": "test",
+  "n": 1182,
+  "ok": 1131,
+  "accuracy": 0.9568527918781726,
+  "ci95": [
+    0.9437135822803648,
+    0.9670320012781812
+  ],
+  "error_types": {
+    "argumentos_erroneos": 36,
+    "llamada_omitida": 5,
+    "herramienta_erronea": 7,
+    "llamadas_de_mas_o_de_menos": 1,
+    "falsa_llamada": 2
+  },
+  "by_category": {
+    "fan_speed": {
+      "n": 32,
+      "ok": 29,
+      "acc": 0.90625
+    },
+    "fan_onoff": {
+      "n": 31,
+      "ok": 27,
+      "acc": 0.8709677419354839
+    },
+    "list": {
+      "n": 99,
+      "ok": 99,
+      "acc": 1.0
+    },
+    "light_set": {
+      "n": 94,
+      "ok": 93,
+      "acc": 0.9893617021276596
+    },
+    "cover_position": {
+      "n": 42,
+      "ok": 40,
+      "acc": 0.9523809523809523
+    },
+    "neg_oos": {
+      "n": 32,
+      "ok": 32,
+      "acc": 1.0
+    },
+    "climate_temp": {
+      "n": 41,
+      "ok": 39,
+      "acc": 0.9512195121951219
+    },
+    "neg_nonexistent": {
+      "n": 52,
+      "ok": 52,
+      "acc": 1.0
+    },
+    "state_query": {
+      "n": 95,
+      "ok": 91,
+      "acc": 0.9578947368421052
+    },
+    "neg_unsupported": {
+      "n": 32,
+      "ok": 31,
+      "acc": 0.96875
+    },
+    "neg_ambiguous": {
+      "n": 40,
+      "ok": 39,
+      "acc": 0.975
+    },
+    "timer": {
+      "n": 169,
+      "ok": 163,
+      "acc": 0.9644970414201184
+    },
+    "info": {
+      "n": 59,
+      "ok": 59,
+      "acc": 1.0
+    },
+    "compound": {
+      "n": 84,
+      "ok": 74,
+      "acc": 0.8809523809523809
+    },
+    "light_onoff": {
+      "n": 125,
+      "ok": 125,
+      "acc": 1.0
+    },
+    "cover_onoff": {
+      "n": 64,
+      "ok": 58,
+      "acc": 0.90625
+    },
+    "switch_onoff": {
+      "n": 42,
+      "ok": 37,
+      "acc": 0.8809523809523809
+    },
+    "climate_onoff": {
+      "n": 32,
+      "ok": 31,
+      "acc": 0.96875
+    },
+    "climate_fanmode": {
+      "n": 17,
+      "ok": 12,
+      "acc": 0.7058823529411765
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 502,
+      "ok": 482,
+      "acc": 0.9601593625498008
+    },
+    "hard": {
+      "n": 566,
+      "ok": 536,
+      "acc": 0.9469964664310954
+    },
+    "medium": {
+      "n": 114,
+      "ok": 113,
+      "acc": 0.9912280701754386
+    }
+  },
+  "by_expected_type": {
+    "tool_calls": {
+      "n": 1026,
+      "ok": 977,
+      "acc": 0.9522417153996101
+    },
+    "no_tool": {
+      "n": 156,
+      "ok": 154,
+      "acc": 0.9871794871794872
+    }
+  },
+  "by_n_expected_calls": {
+    "0": {
+      "n": 156,
+      "ok": 154,
+      "acc": 0.9871794871794872
+    },
+    "1": {
+      "n": 942,
+      "ok": 903,
+      "acc": 0.9585987261146497
+    },
+    "2": {
+      "n": 78,
+      "ok": 69,
+      "acc": 0.8846153846153846
+    },
+    "3": {
+      "n": 6,
+      "ok": 5,
+      "acc": 0.8333333333333334
+    }
+  },
+  "args_keys": {
+    "area": {
+      "n": 396,
+      "ok": 381,
+      "acc": 0.9621212121212122
+    },
+    "percentage": {
+      "n": 40,
+      "ok": 40,
+      "acc": 1.0
+    },
+    "name": {
+      "n": 629,
+      "ok": 612,
+      "acc": 0.972972972972973
+    },
+    "domain": {
+      "n": 625,
+      "ok": 623,
+      "acc": 0.9968
+    },
+    "item": {
+      "n": 118,
+      "ok": 118,
+      "acc": 1.0
+    },
+    "brightness": {
+      "n": 57,
+      "ok": 57,
+      "acc": 1.0
+    },
+    "device_class": {
+      "n": 52,
+      "ok": 49,
+      "acc": 0.9423076923076923
+    },
+    "position": {
+      "n": 54,
+      "ok": 54,
+      "acc": 1.0
+    },
+    "temperature": {
+      "n": 69,
+      "ok": 69,
+      "acc": 1.0
+    },
+    "state": {
+      "n": 64,
+      "ok": 64,
+      "acc": 1.0
+    },
+    "color": {
+      "n": 36,
+      "ok": 36,
+      "acc": 1.0
+    },
+    "minutes": {
+      "n": 51,
+      "ok": 50,
+      "acc": 0.9803921568627451
+    },
+    "start_hours": {
+      "n": 5,
+      "ok": 5,
+      "acc": 1.0
+    },
+    "seconds": {
+      "n": 14,
+      "ok": 14,
+      "acc": 1.0
+    },
+    "hours": {
+      "n": 12,
+      "ok": 12,
+      "acc": 1.0
+    },
+    "start_minutes": {
+      "n": 13,
+      "ok": 13,
+      "acc": 1.0
+    },
+    "start_seconds": {
+      "n": 4,
+      "ok": 4,
+      "acc": 1.0
+    },
+    "fan_mode": {
+      "n": 14,
+      "ok": 14,
+      "acc": 1.0
+    }
+  },
+  "latency_s": {
+    "mean": 1.600628215044283,
+    "median": 1.5795360803604126,
+    "p90": 1.855008840560913,
+    "max": 3.615607976913452
+  },
+  "elapsed_s": 1891.9,
+  "hardware": "Tesla T4",
+  "device": "cuda",
+  "dtype": "torch.bfloat16"
+}
